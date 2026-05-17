@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Create account &middot; LipaMap{% endblock %}
+
+{% block content %}
+<section class="card">
+  <h1>Create your account</h1>
+  <p class="muted">It only takes a minute.</p>
+
+  <form id="auth-form" method="post" action="{{ url_for('auth.register') }}" novalidate>
+    {{ form.hidden_tag() }}
+
+    <div class="field">
+      {{ form.username.label }}
+      {{ form.username(class_="input", placeholder="e.g. juan_dlc") }}
+      {% for error in form.username.errors %}
+        <p class="field-error">{{ error }}</p>
+      {% endfor %}
+    </div>
+
+    <div class="field">
+      {{ form.email.label }}
+      {{ form.email(class_="input", placeholder="you@example.com") }}
+      {% for error in form.email.errors %}
+        <p class="field-error">{{ error }}</p>
+      {% endfor %}
+    </div>
+
+    <div class="field">
+      {{ form.password.label }}
+      {{ form.password(class_="input", placeholder="At least 8 characters") }}
+      {% for error in form.password.errors %}
+        <p class="field-error">{{ error }}</p>
+      {% endfor %}
+    </div>
+
+    <div class="field">
+      {{ form.confirm_password.label }}
+      {{ form.confirm_password(class_="input", placeholder="Re-enter your password") }}
+      {% for error in form.confirm_password.errors %}
+        <p class="field-error">{{ error }}</p>
+      {% endfor %}
+    </div>
+
+    {# Same reCAPTCHA widget as login. The wrapper auto-resizes for mobile. #}
+    {% if recaptcha_disabled %}
+      <p class="muted small">reCAPTCHA disabled in this environment.</p>
+    {% elif recaptcha_site_key %}
+      <div class="captcha-wrapper">
+        <div class="g-recaptcha"
+             data-sitekey="{{ recaptcha_site_key }}"
+             data-callback="onRecaptchaSuccess"
+             data-expired-callback="onRecaptchaExpired"
+             data-error-callback="onRecaptchaError"></div>
+        <p id="captcha-hint" class="field-error" hidden>
+          Please verify that you are not a robot.
+        </p>
+      </div>
+    {% else %}
+      <p class="flash flash--error">
+        Site is missing a reCAPTCHA site key. Set RECAPTCHA_SITE_KEY in your environment.
+      </p>
+    {% endif %}
+
+    <button id="submit-btn" type="submit" class="button button--primary"
+            {% if recaptcha_site_key and not recaptcha_disabled %}disabled{% endif %}>
+      <span class="button__label">Create account</span>
+      <span class="button__spinner" aria-hidden="true"></span>
+    </button>
+  </form>
+
+  <p class="auth-switch">
+    Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a>
+  </p>
+</section>
+
+<script src="{{ url_for('static', filename='js/auth.js') }}" defer></script>
+{% endblock %}
