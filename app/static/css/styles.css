@@ -1,0 +1,226 @@
+/* =============================================================================
+   LipaMap auth UI
+   - Mobile-first: base styles target small screens, then a single
+     min-width media query for tablet/desktop.
+   - Uses CSS variables so a dark-mode override is one block away.
+   ========================================================================== */
+
+:root {
+  --bg: #f5f7fb;
+  --card-bg: #ffffff;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --danger: #dc2626;
+  --success: #047857;
+  --info: #0369a1;
+  --border: #e5e7eb;
+  --radius: 12px;
+  --shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+  --max-width: 28rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f172a;
+    --card-bg: #111827;
+    --text: #e5e7eb;
+    --muted: #9ca3af;
+    --border: #1f2937;
+    --shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  }
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+               "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---- Header & footer --------------------------------------------------- */
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  background: var(--card-bg);
+  border-bottom: 1px solid var(--border);
+}
+.brand {
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--text);
+  text-decoration: none;
+}
+.site-header nav { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+.site-header nav a {
+  color: var(--primary);
+  text-decoration: none;
+}
+.site-header nav a:hover { text-decoration: underline; }
+.hello { color: var(--muted); }
+
+.inline-form { display: inline; margin: 0; }
+.link-button {
+  background: none; border: none; padding: 0;
+  color: var(--primary); cursor: pointer; font: inherit;
+}
+.link-button:hover { text-decoration: underline; }
+
+.site-footer {
+  margin-top: auto;
+  padding: 1rem 1.25rem;
+  text-align: center;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+  background: var(--card-bg);
+}
+.site-footer a { color: var(--muted); }
+
+/* ---- Layout ------------------------------------------------------------ */
+.container {
+  width: 100%;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+  flex: 1;
+}
+
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  box-shadow: var(--shadow);
+}
+.card h1 { margin-top: 0; font-size: 1.5rem; }
+.muted { color: var(--muted); }
+.small { font-size: 0.85rem; }
+
+/* ---- Forms ------------------------------------------------------------- */
+.field { display: block; margin-bottom: 1rem; }
+.field label { display: block; margin-bottom: 0.35rem; font-weight: 600; }
+.field--inline {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.field--inline label { margin: 0; font-weight: 400; }
+
+.input {
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  font-size: 1rem;
+  background: var(--card-bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.field-error {
+  color: var(--danger);
+  margin: 0.35rem 0 0;
+  font-size: 0.875rem;
+}
+
+/* ---- Captcha ----------------------------------------------------------- */
+/* Google's iframe is 304px wide; on narrow phones we let it scale down via
+   `transform-origin: left top` so it fits inside the card. */
+.captcha-wrapper {
+  margin: 0.5rem 0 1.25rem;
+  overflow: hidden;
+}
+@media (max-width: 360px) {
+  .captcha-wrapper .g-recaptcha {
+    transform: scale(0.85);
+    transform-origin: left top;
+  }
+}
+
+/* ---- Button with loading spinner -------------------------------------- */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+  background: var(--primary);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s, opacity 0.15s;
+  min-height: 44px; /* iOS tap target */
+}
+.button:hover:not(:disabled) { background: var(--primary-hover); }
+.button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.button__spinner {
+  display: none;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+.button.is-loading .button__spinner { display: inline-block; }
+.button.is-loading .button__label { opacity: 0.85; }
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* ---- Flash messages --------------------------------------------------- */
+.flashes { list-style: none; padding: 0; margin: 0 0 1rem; }
+.flash {
+  padding: 0.65rem 0.85rem;
+  border-radius: 8px;
+  margin-bottom: 0.5rem;
+  font-size: 0.95rem;
+}
+.flash--error   { background: #fee2e2; color: #991b1b; }
+.flash--success { background: #d1fae5; color: #065f46; }
+.flash--info    { background: #e0f2fe; color: #075985; }
+
+@media (prefers-color-scheme: dark) {
+  .flash--error   { background: rgba(220, 38, 38, 0.15);  color: #fecaca; }
+  .flash--success { background: rgba(4, 120, 87, 0.15);   color: #a7f3d0; }
+  .flash--info    { background: rgba(3, 105, 161, 0.15);  color: #bae6fd; }
+}
+
+.auth-switch {
+  margin-top: 1rem;
+  text-align: center;
+  color: var(--muted);
+}
+.auth-switch a { color: var(--primary); text-decoration: none; }
+.auth-switch a:hover { text-decoration: underline; }
+
+/* ---- Tablet / desktop tweaks ------------------------------------------ */
+@media (min-width: 640px) {
+  .container { padding: 3rem 1.5rem; }
+  .card { padding: 2rem; }
+}
