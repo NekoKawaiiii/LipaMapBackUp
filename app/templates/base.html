@@ -1,0 +1,60 @@
+{# Base layout shared by every page. #}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  {# `viewport` is the single most important tag for mobile responsiveness. #}
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>{% block title %}LipaMap{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+
+  {# Google reCAPTCHA v2 client library. Loaded once here so login,
+     register, and any future protected form share the same instance.
+     `async defer` keeps it off the critical render path. #}
+  {% if not recaptcha_disabled and recaptcha_site_key %}
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+  {% endif %}
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('main.index') }}">LipaMap</a>
+    <nav>
+      {% if current_user.is_authenticated %}
+        <span class="hello">Hi, {{ current_user.username }}</span>
+        {# Logout is a POST so it is CSRF-protected. #}
+        <form action="{{ url_for('auth.logout') }}" method="post" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="link-button">Sign out</button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}">Sign in</a>
+        <a href="{{ url_for('auth.register') }}">Create account</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main class="container">
+    {# Flash messages: success / info / error. Categories drive the styling. #}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul class="flashes">
+          {% for category, message in messages %}
+            <li class="flash flash--{{ category }}">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <small>
+      Protected by Google reCAPTCHA &mdash;
+      <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy</a> &middot;
+      <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Terms</a>
+    </small>
+  </footer>
+</body>
+</html>
